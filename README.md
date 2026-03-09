@@ -2,145 +2,266 @@
 
 ## Overview
 
-This project applies machine learning to classify whether an asteroid is a **Potentially Hazardous Asteroid (PHA)** using NASA asteroid data.
+This project applies machine learning techniques to classify **Potentially Hazardous Asteroids (PHAs)** using NASA asteroid data.
 
-The notebook follows a full supervised learning workflow, including data exploration, preprocessing, feature selection, model training, evaluation, and interpretation. Three different classification models were compared:
+Near Earth Objects (NEOs) are asteroids and comets whose orbits bring them close to Earth. NASA defines a **Potentially Hazardous Asteroid (PHA)** as an asteroid with:
+
+- Minimum Orbit Intersection Distance (MOID) < **0.05 AU**
+- Diameter greater than **140 meters**
+
+The goal of this project is to train machine learning models to classify whether an asteroid is hazardous based on its orbital and physical properties.
+
+Three machine learning models were implemented and compared:
 
 - Logistic Regression
 - Random Forest
-- Multi-Layer Perceptron (Neural Network)
+- Neural Network (Multi-Layer Perceptron)
 
-The aim was to identify which model performed best for hazardous asteroid classification and which asteroid features contributed most strongly to the predictions.
-
----
-
-## Key Results
-
-- **Random Forest** achieved the strongest overall performance
-- **Logistic Regression** performed well as a simpler baseline model
-- The **Neural Network** also performed strongly, but did not outperform Random Forest
-- The most important predictive feature was **Minimum Orbit Intersection**
-- Other highly important features included **Absolute Magnitude** and **Estimated Diameter**
+The models were evaluated using **precision, recall, and F1-score**, with particular focus on recall since missing a hazardous asteroid could have severe consequences.
 
 ---
 
 ## Dataset
 
-The dataset contains asteroid observations and orbital / physical characteristics, alongside a target variable indicating whether the asteroid is hazardous.
+The dataset used is the **NASA Asteroid Classification dataset** from Kaggle.
+
+Dataset characteristics:
+
+- **4687 asteroid observations**
+- **40 columns**
+- **39 input features**
+- **1 target variable (`Hazardous`)**
+
+The features describe orbital and physical asteroid properties such as:
+
+- eccentricity
+- semi-major axis
+- perihelion distance
+- absolute magnitude
+- estimated diameter
 
 The target variable:
 
-- `Hazardous = 1` → Potentially Hazardous Asteroid
-- `Hazardous = 0` → Not hazardous
-
-During preprocessing, identifier and non-predictive columns were removed, missing values were checked, and the target was encoded for binary classification.
+- `Hazardous = True` → Potentially Hazardous Asteroid
+- `Hazardous = False` → Non-hazardous asteroid
 
 ---
 
-## Project Workflow
+## Data Preprocessing
 
-### 1. Data Exploration
-The dataset was inspected to understand:
+Several preprocessing steps were applied before training the models.
 
-- column structure
-- feature types
-- missing values
-- target distribution
+### Removed identifier features
 
-### 2. Data Preprocessing
-Preprocessing steps included:
+These columns contain identifiers rather than predictive information:
 
-- removing identifier or irrelevant columns
-- encoding the `Hazardous` target as `0` and `1`
-- splitting the data into training and testing sets using stratification
-- applying feature scaling where appropriate
+- Neo Reference ID
+- Orbit ID
 
-### 3. Model Training
-Three machine learning models were trained and evaluated:
+### Removed constant features
+
+These features contained a single value across the dataset and therefore could not help separate classes:
+
+- Equinox (`J2000`)
+- Orbiting Body (`Earth`)
+
+### Removed redundant features
+
+Estimated diameter appeared in multiple units:
+
+- kilometers
+- meters
+- miles
+- feet
+
+Only the **kilometer measurements** were kept.
+
+### Removed timestamp features
+
+These columns relate to observation timing rather than asteroid properties:
+
+- Close Approach Date
+- Perihelion Time
+
+### Feature scaling
+
+All features were standardized to **zero mean and unit variance**.  
+This is particularly important for models sensitive to feature scale such as:
 
 - Logistic Regression
-- Random Forest Classifier
-- Multi-Layer Perceptron (MLP)
+- Neural Networks
 
-### 4. Model Evaluation
-Each model was assessed using:
+No missing values were present in the dataset.
 
-- precision
-- recall
-- F1-score
-- confusion matrix
+---
 
-### 5. Model Interpretation
-The Random Forest model was further analysed using feature importance scores to identify which asteroid characteristics were most useful for classification.
+## Train/Test Split
 
-The MLP model was also analysed using its training loss curve.
+The dataset was split into:
+
+- **80% training**
+- **20% testing**
+
+Stratified sampling was used to maintain the original class distribution.
+
+---
+
+## Models
+
+### Logistic Regression
+
+Logistic Regression was used as a **baseline model**.
+
+It assumes a linear relationship between features and the target variable, making it a useful reference point when comparing more complex models.
+
+---
+
+### Random Forest
+
+Random Forest is an **ensemble of decision trees** and performs particularly well on structured tabular datasets.
+
+Parameters used:
+
+- `n_estimators = 300`
+- `n_jobs = -1`
+- `random_state = 42`
+
+Using 300 trees improves stability while maintaining efficient training time.
+
+---
+
+### Neural Network (MLP)
+
+A Multi-Layer Perceptron neural network was implemented to model more complex non-linear relationships.
+
+Configuration:
+
+- `hidden_layer_sizes = (64, 32)`
+- `activation = relu`
+- `solver = adam`
+- `learning_rate = adaptive`
+- `max_iter = 500`
+- `early_stopping = True`
+- `n_iter_no_change = 20`
+- `random_state = 42`
+
+Early stopping was used to prevent overfitting.
 
 ---
 
 ## Model Performance
 
-### Logistic Regression
-- **Precision:** 0.855
-- **Recall:** 0.861
-- **F1-score:** 0.858
-
-### Random Forest
-- **Precision:** 0.993
-- **Recall:** 0.993
-- **F1-score:** 0.993
-
-### Neural Network (MLP)
-- **Precision:** 0.964
-- **Recall:** 0.881
-- **F1-score:** 0.920
+| Model | Precision | Recall | F1-score | False Negatives | False Positives |
+|------|------|------|------|------|------|
+| Logistic Regression | 85.5% | 86.1% | 85.8% | 21 | 22 |
+| Random Forest | **99.3%** | **99.3%** | **99.3%** | 1 | 1 |
+| Neural Network (MLP) | 96.4% | 88.1% | 92.0% | 18 | 5 |
 
 ---
 
-## Performance Summary
+## Results
 
-The **Random Forest model performed best by a large margin**, achieving near-perfect classification metrics across precision, recall, and F1-score.
+### Logistic Regression
 
-The **Neural Network** also performed strongly, but did not match the consistency of Random Forest.
+Logistic Regression performed well as a baseline model, achieving balanced precision and recall around **86%**.
 
-**Logistic Regression** provided a useful baseline and still achieved solid performance, showing that the dataset has strong predictive structure even with a simpler linear model.
+However, the model misclassified a larger number of asteroids compared to the other models because linear decision boundaries cannot fully capture the non-linear relationships present in the dataset.
+
+---
+
+### Random Forest
+
+Random Forest achieved the **best performance by a large margin**, with:
+
+- Precision: **99.3%**
+- Recall: **99.3%**
+- F1-score: **99.3%**
+
+The confusion matrix showed only:
+
+- **1 false positive**
+- **1 false negative**
+
+Training performance was **100%**, which is normal for Random Forest due to deep decision trees.
+
+The similarity between training and testing performance suggests the model is **not overfitting** but instead the classes are highly separable in the feature space.
 
 ---
 
 ## Feature Importance
 
-The Random Forest feature importance analysis showed that the most influential features for hazardous asteroid classification were:
+Random Forest feature importance analysis showed that **Minimum Orbit Intersection Distance (MOID)** dominated the model.
 
-1. **Minimum Orbit Intersection**
-2. **Absolute Magnitude**
-3. **Estimated Diameter in KM (max)**
-4. **Estimated Diameter in KM (min)**
-5. **Perihelion Distance**
+Most important features:
 
-This suggests that orbital proximity and asteroid size were the most important factors in determining whether an asteroid was classified as potentially hazardous.
+1. Minimum Orbit Intersection
+2. Absolute Magnitude
+3. Estimated Diameter (km max)
+4. Estimated Diameter (km min)
+5. Perihelion Distance
 
-### Random Forest Feature Importance
+This confirms that **orbital proximity and asteroid size are the most critical indicators of hazardous asteroids**.
+
 ![Random Forest Feature Importance](outputs/rf_feature_importance.png)
 
 ---
 
-## Confusion Matrices
+## Neural Network (MLP)
 
-### Logistic Regression
-![Logistic Regression Confusion Matrix](outputs/cm_logistic_regression.png)
+The Neural Network performed strongly with an **F1-score of 92%**, outperforming Logistic Regression.
 
-### Random Forest
-![Random Forest Confusion Matrix](outputs/cm_random_forest.png)
+However, it produced **18 false negatives**, which is significantly worse than Random Forest.
 
-### Neural Network
-![Neural Network Confusion Matrix](outputs/cm_neural_network.png)
+In the context of planetary defence, false negatives are particularly dangerous because they represent **hazardous asteroids that were not detected**.
+
+The training loss curve showed successful convergence.
+
+![MLP Training Loss](outputs/mlp_loss_curve.png)
 
 ---
 
-## Neural Network Training Curve
+## Why Random Forest Performed Best
 
-The MLP training loss curve provides a visual indication of how the neural network learned over time.
+Random Forest significantly outperformed the other models because **tree-based models excel on structured tabular datasets**.
 
-![MLP Loss Curve](outputs/mlp_loss_curve.png)
+The NASA definition of a hazardous asteroid effectively creates a **threshold-based rule**:
+
+- MOID < 0.05 AU
+- Diameter > 140 m
+
+Decision trees naturally discover such threshold rules. Random Forest ensembles combine many trees, allowing them to capture these relationships extremely effectively.
+
+Neural networks typically perform best on:
+
+- very large datasets
+- highly complex patterns
+
+In this case, the dataset was relatively small (4687 samples) and the decision boundaries were largely threshold-driven, which strongly favours tree-based models.
+
+---
+
+## Limitations
+
+One limitation is that the `Hazardous` label in the dataset is **derived from NASA’s predefined rules**.
+
+This means the models are largely **rediscovering existing thresholds rather than discovering new relationships**.
+
+Additionally:
+
+- the dataset is relatively small
+- feature importance was dominated by MOID
+- only three models were tested
+
+---
+
+## Future Work
+
+Future improvements could include:
+
+- testing gradient boosting models such as **XGBoost**
+- hyperparameter tuning for Random Forest and MLP
+- training on much larger NASA NEO datasets
+- predicting asteroid physical properties such as diameter instead of binary classification
 
 ---
 
