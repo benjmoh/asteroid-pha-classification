@@ -188,6 +188,21 @@ The similarity between training and testing performance suggests the model is **
 
 ---
 
+## Confusion Matrices
+
+The confusion matrices below show the classification performance of each model on the test dataset.
+
+### Logistic Regression
+![Logistic Regression Confusion Matrix](outputs/cm_logistic_regression.png)
+
+### Random Forest
+![Random Forest Confusion Matrix](outputs/cm_random_forest.png)
+
+### Neural Network (MLP)
+![Neural Network Confusion Matrix](outputs/cm_neural_network.png)
+
+---
+
 ## Feature Importance
 
 Random Forest feature importance analysis showed that **Minimum Orbit Intersection Distance (MOID)** dominated the model.
